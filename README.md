@@ -9,9 +9,6 @@ A programmable iterator for bash — enumerate files, lines, ranges, and lists, 
 ## Install
 
 ```bash
-# bpkg
-bpkg install wallach-game/bashumerate
-
 # basher
 basher install wallach-game/bashumerate
 
