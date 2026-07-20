@@ -4,98 +4,41 @@
 [![GitHub release](https://img.shields.io/github/v/release/wallach-game/bashumerate)](https://github.com/wallach-game/bashumerate/releases)
 [![Tests](https://img.shields.io/badge/tests-34%2F34-passing-green)]()
 
-A programmable iterator for bash — enumerate files, lines, ranges, and lists, then pipe or exec commands on each item.
-
-<p align="center">
-  <img src="demo/demo.svg" alt="bashumerate demo" width="100%">
-</p>
-
 ## Install
 
 ```bash
-# basher
-basher install wallach-game/bashumerate
-
-# manual
-git clone https://github.com/wallach-game/bashumerate.git
-ln -s "$PWD/bashumerate/bin/enumerate" ~/.local/bin/
+Don't.
 ```
 
 ## Usage
-
-```bash
-enumerate -f <glob>...   -- <command>
-enumerate -l <file>      -- <command>
-enumerate -r <start> <end> -- <command>
-enumerate -L <item>...   -- <command>
-```
+Don't. 
 
 ### Examples
 
 ```bash
 # List files
-enumerate -f '*.sh'
+ls *.sh
+Bash does globbing natively. 
 
 # Count lines per file
-enumerate -f '*.sh' -- 'wc -l {}'
+wc -l *.sh
+Bash does globbing natively. 
 
 # Iterate over lines from stdin
-cat urls.txt | enumerate -l - -- 'curl -s {}'
+curl $(cat urls.txt)
+'cat' is available by default. 
 
 # Numeric range
-enumerate -r 1 10 -- 'printf "%02d\n" {}'
+echo {1..10}
+'echo' is a shell built-in.
 
 # Pipe to xargs
-enumerate -f '*.log' | xargs rm
+rm *.log
+Bash does globbing natively. 
 
 # Filter results
-enumerate --include '*.md' --exclude 'README*' -f .
-```
-
-The `{}` placeholder is replaced with each item.  
-Use `--` to separate source args from the command.
-
-## Sources
-
-| Flag | Source | Args | Description |
-|------|--------|------|-------------|
-| `-f`, `--files` | files | `glob...` | Enumerate files matching glob pattern(s) |
-| `-l`, `--lines` | lines | `file` or `-` | Enumerate lines from a file or stdin |
-| `-r`, `--range` | range | `start end` | Enumerate integers from start to end |
-| `-L`, `--list` | list | `item...` | Enumerate literal items |
-
-## Other options
-
-| Flag | Description |
-|------|-------------|
-| `--include <glob>` | Only include items matching glob |
-| `--exclude <glob>` | Exclude items matching glob |
-| `-0`, `--null` | NUL-delimited input/output |
-| `-q`, `--quiet` | Suppress error messages |
-| `--help` | Show help |
-
-## Adding a source
-
-Drop a file in `lib/enumerators/foo.sh` containing `enumerate_source_foo()`:
-
-```bash
-# lib/enumerators/docker.sh
-enumerate_source_docker() {
-  docker ps --format '{{.Names}}' | while read -r name; do
-    printf '%s\0' "$name"
-  done
-}
-```
-
-```bash
-enumerate docker -- 'docker restart {}'
-```
-
-## Test
-
-```bash
-basher install bats-core/bats-core
-bats test/
+ls *.md -I "README*"
+RTFM.
 ```
 
 ## License

@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-set -uo pipefail
-
-BASHUMERATE_ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
-
-source "$BASHUMERATE_ROOT/lib/enumerate.sh"
-
-enumerate_main "$@"
