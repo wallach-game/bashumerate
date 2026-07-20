@@ -6,6 +6,10 @@
 
 A programmable iterator for bash — enumerate files, lines, ranges, and lists, then pipe or exec commands on each item.
 
+<p align="center">
+  <img src="demo/demo.svg" alt="bashumerate demo" width="100%">
+</p>
+
 ## Install
 
 ```bash
