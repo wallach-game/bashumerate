@@ -1,0 +1,22 @@
+_enumerate_bash_completion() {
+  local cur="${COMP_WORDS[COMP_CWORD]}"
+  local prev="${COMP_WORDS[COMP_CWORD-1]}"
+
+  case "$prev" in
+    --include|--exclude)
+      COMPREPLY=()
+      return 0
+      ;;
+    files|lines|range|list)
+      return 0
+      ;;
+  esac
+
+  if [[ "$cur" == -* ]]; then
+    COMPREPLY=($(compgen -W '--include --exclude --null --quiet --help' -- "$cur"))
+  else
+    COMPREPLY=($(compgen -W 'files lines range list' -- "$cur"))
+  fi
+}
+
+complete -F _enumerate_bash_completion enumerate

@@ -1,0 +1,23 @@
+#compdef enumerate
+
+_enumerate() {
+  local curcontext="$curcontext" state line ret=1
+  typeset -A opt_args
+
+  _arguments -C \
+    '--include[filter items matching glob]:glob:' \
+    '--exclude[exclude items matching glob]:glob:' \
+    '--null[use NUL delimiter]' \
+    '-0[use NUL delimiter]' \
+    '--quiet[suppress errors]' \
+    '-q[suppress errors]' \
+    '--help[show help]' \
+    '-h[show help]' \
+    '1:source type:(files lines range list)' \
+    '*:source args:->args' \
+    && ret=0
+
+  return ret
+}
+
+_enumerate "$@"
