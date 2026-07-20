@@ -23,32 +23,32 @@ ln -s "$PWD/bashumerate/bin/enumerate" ~/.local/bin/
 ## Usage
 
 ```bash
-enumerate files <glob>...   -- <command>
-enumerate lines <file>      -- <command>
-enumerate range <start> <end> -- <command>
-enumerate list <item>...    -- <command>
+enumerate -f <glob>...   -- <command>
+enumerate -l <file>      -- <command>
+enumerate -r <start> <end> -- <command>
+enumerate -L <item>...   -- <command>
 ```
 
 ### Examples
 
 ```bash
 # List files
-enumerate files '*.sh'
+enumerate -f '*.sh'
 
 # Count lines per file
-enumerate files '*.sh' -- 'wc -l {}'
+enumerate -f '*.sh' -- 'wc -l {}'
 
 # Iterate over lines from stdin
-cat urls.txt | enumerate lines - -- 'curl -s {}'
+cat urls.txt | enumerate -l - -- 'curl -s {}'
 
 # Numeric range
-enumerate range 1 10 -- 'printf "%02d\n" {}'
+enumerate -r 1 10 -- 'printf "%02d\n" {}'
 
 # Pipe to xargs
-enumerate files '*.log' | xargs rm
+enumerate -f '*.log' | xargs rm
 
 # Filter results
-enumerate --include '*.md' --exclude 'README*' files .
+enumerate --include '*.md' --exclude 'README*' -f .
 ```
 
 The `{}` placeholder is replaced with each item.  
@@ -56,14 +56,14 @@ Use `--` to separate source args from the command.
 
 ## Sources
 
-| Source | Args | Description |
-|--------|------|-------------|
-| `files` | `glob...` | Enumerate files matching glob pattern(s) |
-| `lines` | `file` or `-` | Enumerate lines from a file or stdin |
-| `range` | `start end` | Enumerate integers from start to end |
-| `list` | `item...` | Enumerate literal items |
+| Flag | Source | Args | Description |
+|------|--------|------|-------------|
+| `-f`, `--files` | files | `glob...` | Enumerate files matching glob pattern(s) |
+| `-l`, `--lines` | lines | `file` or `-` | Enumerate lines from a file or stdin |
+| `-r`, `--range` | range | `start end` | Enumerate integers from start to end |
+| `-L`, `--list` | list | `item...` | Enumerate literal items |
 
-## Options
+## Other options
 
 | Flag | Description |
 |------|-------------|

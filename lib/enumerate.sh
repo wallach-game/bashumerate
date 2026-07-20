@@ -1,17 +1,20 @@
 enumerate_usage() {
   cat <<EOF
-Usage: enumerate <source> [source-args...] [-- <command>]
+Usage: enumerate [options] -f <glob>... [-- <command>]
+       enumerate [options] -l <file|-|-> [-- <command>]
+       enumerate [options] -r <start> <end> [-- <command>]
+       enumerate [options] -L <item>... [-- <command>]
 
 Sources:
-  files <glob>...     Enumerate files matching glob pattern(s)
-  lines <file>        Enumerate lines from a file (use "-" for stdin)
-  range <start> <end> Enumerate integers from start to end (inclusive)
-  list <item>...      Enumerate literal items
+  -f, --files <glob>...   Enumerate files matching glob pattern(s)
+  -l, --lines <file|-|->  Enumerate lines from a file (use "-" for stdin)
+  -r, --range <start> <end> Enumerate integers from start to end (inclusive)
+  -L, --list <item>...    Enumerate literal items
 
 If <command> is given, it is executed for each item with {} replaced
 by the item.  If omitted, items are printed to stdout, one per line.
 
-Options:
+Other options:
   --include <glob>  Only include items matching glob
   --exclude <glob>  Exclude items matching glob
   -0, --null        Use NUL delimiter for input/output
@@ -19,11 +22,11 @@ Options:
   --help            Show this help
 
 Examples:
-  enumerate files src/ -- 'wc -l {}'
-  enumerate lines /etc/hosts -- 'echo "Host: {}"'
-  enumerate range 1 10 -- 'echo "Number: {}"'
-  enumerate list apple banana cherry
-  cat urls.txt | enumerate lines - -- 'curl -s {}'
+  enumerate -f '*.sh' -- 'wc -l {}'
+  enumerate -l /etc/hosts -- 'echo "Host: {}"'
+  enumerate -r 1 10 -- 'echo "Number: {}"'
+  enumerate -L apple banana cherry
+  cat urls.txt | enumerate -l - -- 'curl -s {}'
 EOF
 }
 
@@ -38,11 +41,11 @@ enumerate_warn() {
 
 enumerate_main() {
   local command=()
-  local sources=()
+  local source_type=""
+  local source_args=()
   local include_glob=""
   local exclude_glob=""
   local null_delim=""
-  local opts_done=""
   ENUMERATE_QUIET=""
 
   while [[ $# -gt 0 ]]; do
@@ -50,6 +53,27 @@ enumerate_main() {
       --help|-h)
         enumerate_usage
         exit 0
+        ;;
+      -f|--files)
+        source_type="files"; shift
+        while [[ $# -gt 0 && "$1" != "--" && "$1" != -* ]]; do
+          source_args+=("$1"); shift
+        done
+        ;;
+      -l|--lines)
+        source_type="lines"; shift
+        source_args+=("${1:--}"); shift
+        ;;
+      -r|--range)
+        source_type="range"; shift
+        source_args+=("$1"); shift
+        source_args+=("$1"); shift
+        ;;
+      -L|--list)
+        source_type="list"; shift
+        while [[ $# -gt 0 && "$1" != "--" ]]; do
+          source_args+=("$1"); shift
+        done
         ;;
       --include)
         shift; include_glob="$1"; shift
@@ -68,31 +92,23 @@ enumerate_main() {
         command=("$@")
         break
         ;;
-      -*)
-        if [[ -n "$opts_done" ]]; then
-          sources+=("$1"); shift
-        else
-          enumerate_die "unknown option: $1"
-        fi
-        ;;
       *)
-        sources+=("$1"); shift
-        opts_done=1
+        enumerate_die "unknown option or missing source flag: $1"
         ;;
     esac
   done
 
-  [[ ${#sources[@]} -eq 0 ]] && { enumerate_usage >&2; exit 1; }
-
-  local source_type="${sources[0]}"
-  local source_args=("${sources[@]:1}")
+  if [[ -z "$source_type" ]]; then
+    enumerate_usage >&2
+    exit 1
+  fi
 
   local fn="enumerate_source_${source_type}"
   if ! declare -F "$fn" &>/dev/null; then
-    enumerate_die "unknown source type: $source_type (try: files, lines, range, list)"
+    enumerate_die "unknown source type: $source_type"
   fi
 
-  if [[ "$source_type" == "lines" && ${#source_args[@]} -gt 0 && "${source_args[0]}" != "-" ]]; then
+  if [[ "$source_type" == "lines" && "${source_args[0]}" != "-" ]]; then
     if [[ ! -f "${source_args[0]}" ]]; then
       enumerate_die "file not found: ${source_args[0]}"
     fi

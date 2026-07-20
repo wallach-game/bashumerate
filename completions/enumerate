@@ -7,15 +7,18 @@ _enumerate_bash_completion() {
       COMPREPLY=()
       return 0
       ;;
-    files|lines|range|list)
+    -f|--files)
+      COMPREPLY=($(compgen -o filenames -A file -- "$cur"))
+      return 0
+      ;;
+    -l|--lines)
+      COMPREPLY=($(compgen -o filenames -A file -- "$cur"))
       return 0
       ;;
   esac
 
   if [[ "$cur" == -* ]]; then
-    COMPREPLY=($(compgen -W '--include --exclude --null --quiet --help' -- "$cur"))
-  else
-    COMPREPLY=($(compgen -W 'files lines range list' -- "$cur"))
+    COMPREPLY=($(compgen -W '-f --files -l --lines -r --range -L --list --include --exclude --null --quiet --help' -- "$cur"))
   fi
 }
 
