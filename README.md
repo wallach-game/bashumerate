@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![GitHub release](https://img.shields.io/github/v/release/wallach-game/bashumerate)](https://github.com/wallach-game/bashumerate/releases)
-[![Tests](https://img.shields.io/badge/tests-45%2F45-passing-green)]()
+[![Tests](https://img.shields.io/badge/tests-50%2F50-passing-green)]()
 
 A programmable iterator for bash — enumerate files, lines, ranges, and lists, then pipe or exec commands on each item.
 
@@ -74,6 +74,7 @@ Use `--` to separate source args from the command.
 | `-n`, `--dry-run` | Print commands without executing them |
 | `-p`, `--parallel` | Execute commands in parallel |
 | `-P`, `--max-procs N` | Limit parallel jobs (default: number of CPUs) |
+| `-s`, `--speed` | Speed mode — inline execution, skip filters/dry-run/parallel |
 | `-q`, `--quiet` | Suppress error messages |
 | `--help` | Show help |
 
@@ -92,6 +93,27 @@ enumerate_source_docker() {
 
 ```bash
 enumerate docker -- 'docker restart {}'
+```
+
+## Performance
+
+enumerate is significantly faster than `xargs -I{}` and `find -exec` for per-item command execution, thanks to streaming (no temp file I/O), `eval`-based execution (no subprocess per item), and an optimized inlined speed mode (`-s`).
+
+Benchmark results on AMD Ryzen 9 5900X (24 cores):
+
+| Test | Items | xargs -I{} | enumerate | enumerate -s | vs xargs |
+|------|-------|-----------|-----------|-------------|---------|
+| echo per item | 1000 | 710ms | 59ms | **26ms** | 12-27x |
+| echo per item | 10000 | 6.07s | 484ms | — | 12.5x |
+| file listing | 10000 | 7.16s | 623ms | — | 11.5x |
+| wc per item | 10000 | — | — | comparable | for loop w/ ext cmd is 11x slower |
+
+For synthetic no-op benchmarks (`:`), `enumerate -s` is ~17x slower than a bare for loop (down from ~1500x before optimizations). For any real command (echo, wc, curl, etc.), the overhead is negligible — the command's own execution time dominates.
+
+### Run your own benchmark
+
+```bash
+bash bench/bench.sh
 ```
 
 ## Test
