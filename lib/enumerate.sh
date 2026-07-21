@@ -1,3 +1,15 @@
+enumerate_version() {
+  echo '▌        ▌                  ▐     '
+  echo '▛▀▖▝▀▖▞▀▘▛▀▖▌ ▌▛▚▀▖▞▀▖▙▀▖▝▀▖▜▀ ▞▀▖'
+  echo '▌ ▌▞▀▌▝▀▖▌ ▌▌ ▌▌▐ ▌▛▀ ▌  ▞▀▌▐ ▖▛▀ '
+  echo '▀▀ ▝▀▘▀▀ ▘ ▘▝▀▘▘▝ ▘▝▀▘▘  ▝▀▘ ▀ ▝▀▘'
+  echo ' ⣇⡀ ⢀⣀ ⢀⣀ ⣇⡀ ⡀⢀ ⣀⣀  ⢀⡀ ⡀⣀ ⢀⣀ ⣰⡀ ⢀⡀'
+  echo ' ⠧⠜ ⠣⠼ ⠭⠕ ⠇⠸ ⠣⠼ ⠇⠇⠇ ⠣⠭ ⠏  ⠣⠼ ⠘⠤ ⠣⠭'
+  echo ''
+  echo 'bashumerate v0.2.1 — July 2026'
+  echo 'wallach-game'
+}
+
 enumerate_usage() {
   cat <<EOF
 Usage: enumerate [options] -f <glob>... [--] [<command>]
@@ -23,6 +35,7 @@ Other options:
   -p, --parallel    Execute commands in parallel
   -P, --max-procs N Limit parallel jobs (default: number of CPUs)
   -s, --speed       Speed mode — skip filters/dry-run/parallel, inline execution
+  -v, --version     Show version
   -q, --quiet       Suppress error messages
   --help            Show this help
 
@@ -163,6 +176,10 @@ enumerate_main() {
         ;;
       -s|--speed)
         speed=1; shift
+        ;;
+      -v|--version)
+        enumerate_version
+        exit 0
         ;;
       -q|--quiet)
         ENUMERATE_QUIET=1; shift

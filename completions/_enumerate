@@ -21,6 +21,8 @@ _enumerate() {
     '-P[max-procs]' \
     '--speed[speed mode - inline execution, skip filters/dry-run/parallel]' \
     '-s[speed mode]' \
+    '--version[show version]' \
+    '-v[version]' \
     '--quiet[suppress errors]' \
     '-q[suppress errors]' \
     '--help[show help]' \
