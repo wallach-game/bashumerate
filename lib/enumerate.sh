@@ -1,9 +1,9 @@
 enumerate_usage() {
   cat <<EOF
-Usage: enumerate [options] -f <glob>... [-- <command>]
-       enumerate [options] -l <file|-|-> [-- <command>]
-       enumerate [options] -r <start> <end> [-- <command>]
-       enumerate [options] -L <item>... [-- <command>]
+Usage: enumerate [options] -f <glob>... [--] [<command>]
+       enumerate [options] -l <file|-|-> [--] [<command>]
+       enumerate [options] -r <start> <end> [--] [<command>]
+       enumerate [options] -L <item>... [--] [<command>]
 
 Sources:
   -f, --files <glob>...   Enumerate files matching glob pattern(s)
@@ -13,19 +13,25 @@ Sources:
 
 If <command> is given, it is executed for each item with {} replaced
 by the item.  If omitted, items are printed to stdout, one per line.
+Use -- to separate source args from the command.
 
 Other options:
   --include <glob>  Only include items matching glob
   --exclude <glob>  Exclude items matching glob
   -0, --null        Use NUL delimiter for input/output
+  -n, --dry-run     Print commands without executing them
+  -p, --parallel    Execute commands in parallel
+  -P, --max-procs N Limit parallel jobs (default: number of CPUs)
   -q, --quiet       Suppress error messages
   --help            Show this help
 
 Examples:
   enumerate -f '*.sh' -- 'wc -l {}'
+  enumerate -f '*.sh' -P 4 -p -- 'wc -l {}'
   enumerate -l /etc/hosts -- 'echo "Host: {}"'
   enumerate -r 1 10 -- 'echo "Number: {}"'
   enumerate -L apple banana cherry
+  enumerate -n -L a b -- echo {} processed
   cat urls.txt | enumerate -l - -- 'curl -s {}'
 EOF
 }
@@ -39,6 +45,53 @@ enumerate_warn() {
   [[ -z "$ENUMERATE_QUIET" ]] && echo "enumerate: $*" >&2
 }
 
+enumerate_exec_item() {
+  local item="$1"
+  local null_delim="$2"
+  local dry_run="$3"
+  shift 3
+  local command=("$@")
+
+  if [[ ${#command[@]} -eq 0 ]]; then
+    if [[ -n "$null_delim" ]]; then
+      printf '%s\0' "$item"
+    else
+      printf '%s\n' "$item"
+    fi
+    return 0
+  fi
+
+  if [[ -n "$dry_run" ]]; then
+    if [[ ${#command[@]} -eq 1 ]]; then
+      echo "${command[0]//\{\}/$item}"
+    else
+      local buf=()
+      for token in "${command[@]}"; do
+        buf+=("${token/\{\}/$item}")
+      done
+      echo "${buf[*]}"
+    fi
+    return 0
+  fi
+
+  if [[ ${#command[@]} -eq 1 ]]; then
+    local _item="$item"
+    local script="${command[0]}"
+    script="${script//\{\}/\"\$_item\"}"
+    eval "$script" || true
+  else
+    local cmd=()
+    for token in "${command[@]}"; do
+      if [[ "$token" == "{}" ]]; then
+        cmd+=("$item")
+      else
+        cmd+=("${token/\{\}/$item}")
+      fi
+    done
+    "${cmd[@]}" || true
+  fi
+}
+
 enumerate_main() {
   local command=()
   local source_type=""
@@ -46,6 +99,9 @@ enumerate_main() {
   local include_glob=""
   local exclude_glob=""
   local null_delim=""
+  local dry_run=""
+  local parallel=""
+  local max_procs=""
   ENUMERATE_QUIET=""
 
   while [[ $# -gt 0 ]]; do
@@ -56,7 +112,7 @@ enumerate_main() {
         ;;
       -f|--files)
         source_type="files"; shift
-        while [[ $# -gt 0 && "$1" != "--" && "$1" != -* ]]; do
+        while [[ $# -gt 0 && "$1" != "--" ]]; do
           source_args+=("$1"); shift
         done
         ;;
@@ -83,6 +139,18 @@ enumerate_main() {
         ;;
       -0|--null)
         null_delim=1; shift
+        ;;
+      -n|--dry-run)
+        dry_run=1; shift
+        ;;
+      -p|--parallel)
+        parallel=1; shift
+        ;;
+      -P|--max-procs)
+        parallel=1; shift
+        if [[ $# -gt 0 && "$1" =~ ^[0-9]+$ ]]; then
+          max_procs="$1"; shift
+        fi
         ;;
       -q|--quiet)
         ENUMERATE_QUIET=1; shift
@@ -114,15 +182,12 @@ enumerate_main() {
     fi
   fi
 
-  local tmpfile
-  tmpfile=$(mktemp) || enumerate_die "failed to create temp file"
-
-  if ! "$fn" "${source_args[@]}" > "$tmpfile"; then
-    rm -f "$tmpfile"
-    exit $?
-  fi
+  ENUMERATE_NULL_INPUT="$null_delim"
 
   local item
+  local failures=0
+  local running=0
+
   while IFS= read -r -d '' item || [[ -n "$item" ]]; do
     if [[ -n "$include_glob" ]]; then
       case "$item" in
@@ -135,29 +200,32 @@ enumerate_main() {
         $exclude_glob) continue ;;
       esac
     fi
-    if [[ ${#command[@]} -eq 0 ]]; then
-      if [[ -n "$null_delim" ]]; then
-        printf '%s\0' "$item"
-      else
-        printf '%s\n' "$item"
-      fi
-    elif [[ ${#command[@]} -eq 1 ]]; then
-      local script="${command[0]}"
-      script="${script//\{\}/\"\$1\"}"
-      bash -c "$script" enumerate "$item" || true
-    else
-      local cmd=()
-      for token in "${command[@]}"; do
-        if [[ "$token" == "{}" ]]; then
-          cmd+=("$item")
-        else
-          cmd+=("${token/\{\}/$item}")
+
+    if [[ -n "$parallel" ]]; then
+      (
+        enumerate_exec_item "$item" "$null_delim" "$dry_run" "${command[@]}"
+      ) &
+      running=$((running + 1))
+
+      if [[ $running -ge ${max_procs:-$(nproc)} ]]; then
+        if ! wait -n 2>/dev/null; then
+          failures=$((failures + 1))
         fi
-      done
-      "${cmd[@]}" || true
+        running=$((running - 1))
+      fi
+    else
+      enumerate_exec_item "$item" "$null_delim" "$dry_run" "${command[@]}"
     fi
-  done < "$tmpfile"
-  rm -f "$tmpfile"
+  done < <("$fn" "${source_args[@]}")
+
+  while [[ $running -gt 0 ]]; do
+    if ! wait -n 2>/dev/null; then
+      failures=$((failures + 1))
+    fi
+    running=$((running - 1))
+  done
+
+  return $failures
 }
 
 enumerate_source() {

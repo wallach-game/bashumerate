@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![GitHub release](https://img.shields.io/github/v/release/wallach-game/bashumerate)](https://github.com/wallach-game/bashumerate/releases)
-[![Tests](https://img.shields.io/badge/tests-34%2F34-passing-green)]()
+[![Tests](https://img.shields.io/badge/tests-45%2F45-passing-green)]()
 
 A programmable iterator for bash — enumerate files, lines, ranges, and lists, then pipe or exec commands on each item.
 
@@ -71,6 +71,9 @@ Use `--` to separate source args from the command.
 | `--include <glob>` | Only include items matching glob |
 | `--exclude <glob>` | Exclude items matching glob |
 | `-0`, `--null` | NUL-delimited input/output |
+| `-n`, `--dry-run` | Print commands without executing them |
+| `-p`, `--parallel` | Execute commands in parallel |
+| `-P`, `--max-procs N` | Limit parallel jobs (default: number of CPUs) |
 | `-q`, `--quiet` | Suppress error messages |
 | `--help` | Show help |
 

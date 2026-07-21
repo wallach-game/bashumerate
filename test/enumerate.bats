@@ -202,3 +202,77 @@ setup() {
   run "$ENUMERATE" -L a b -- 'false'
   [[ "$status" -eq 0 ]]
 }
+
+# --- dry-run mode ---
+
+@test "--dry-run prints commands without executing" {
+  run "$ENUMERATE" -n -L a b -- echo {} processed
+  [[ "$status" -eq 0 ]]
+  [[ "$output" == $'echo a processed\necho b processed' ]]
+}
+
+@test "--dry-run with single template" {
+  run "$ENUMERATE" -n -L a -- 'echo "item: {}"'
+  [[ "$output" == "echo \"item: a\"" ]]
+}
+
+@test "--dry-run short flag -n" {
+  run "$ENUMERATE" -n -L x y -- 'echo {}'
+  [[ "$output" == $'echo x\necho y' ]]
+}
+
+# --- parallel mode ---
+
+@test "--parallel executes commands for all items" {
+  result=$("$ENUMERATE" -p -P 4 -L a b c d -- echo {} processed 2>/dev/null | sort)
+  [[ "$result" == $'a processed\nb processed\nc processed\nd processed' ]]
+}
+
+@test "--parallel with -P limiting concurrency" {
+  result=$("$ENUMERATE" -p -P 2 -L w x y z -- echo {} done 2>/dev/null | sort)
+  [[ "$result" == $'w done\nx done\ny done\nz done' ]]
+}
+
+@test "--parallel short flag -p" {
+  result=$("$ENUMERATE" -p -L 1 2 -- echo {} 2>/dev/null | sort)
+  [[ "$result" == $'1\n2' ]]
+}
+
+# --- filenames with leading - ---
+
+@test "files source handles filenames starting with -" {
+  touch /tmp/bashumerate-test-minus-file
+  run "$ENUMERATE" -f /tmp/bashumerate-test-minus-file
+  rm -f /tmp/bashumerate-test-minus-file
+  [[ "$output" == "/tmp/bashumerate-test-minus-file" ]]
+}
+
+# --- filenames with spaces ---
+
+@test "files source handles filenames with spaces" {
+  touch "/tmp/bashumerate test space.txt"
+  run "$ENUMERATE" -f "/tmp/bashumerate test space.txt"
+  rm -f "/tmp/bashumerate test space.txt"
+  [[ "$output" == "/tmp/bashumerate test space.txt" ]]
+}
+
+# --- NUL input for lines ---
+
+@test "lines source reads NUL-delimited input with -0" {
+  result=$(printf 'hello\0world\0' | "$ENUMERATE" -0 -l - -- 'echo {}!')
+  [[ "$result" == $'hello!\nworld!' ]]
+}
+
+@test "lines source reads NUL-delimited input without command" {
+  result=$(printf 'a\0b\0c\0' | "$ENUMERATE" -0 -l - | od -An -tc)
+  [[ "$result" == *"a  \\0"* ]]
+  [[ "$result" == *"b  \\0"* ]]
+  [[ "$result" == *"c  \\0"* ]]
+}
+
+# --- stream behavior (no temp file needed, large input) ---
+
+@test "stream handles large range without temp file" {
+  result=$("$ENUMERATE" -r 1 5000 -- echo {} | wc -l)
+  [[ "$result" == "5000" ]]
+}

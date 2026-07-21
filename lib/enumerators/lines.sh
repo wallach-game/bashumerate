@@ -7,7 +7,13 @@ enumerate_source_lines() {
     enumerate_die "file not found: $file"
   fi
 
-  while IFS= read -r line; do
-    printf '%s\0' "$line"
-  done < "$file"
+  if [[ -n "$ENUMERATE_NULL_INPUT" ]]; then
+    while IFS= read -r -d '' line; do
+      printf '%s\0' "$line"
+    done < "$file"
+  else
+    while IFS= read -r line; do
+      printf '%s\0' "$line"
+    done < "$file"
+  fi
 }

@@ -13,6 +13,12 @@ _enumerate() {
     '--exclude[exclude items matching glob]:glob:' \
     '--null[use NUL delimiter]' \
     '-0[use NUL delimiter]' \
+    '--dry-run[print commands without executing]' \
+    '-n[dry-run]' \
+    '--parallel[execute commands in parallel]' \
+    '-p[parallel]' \
+    '--max-procs[limit parallel jobs]:number: ' \
+    '-P[max-procs]' \
     '--quiet[suppress errors]' \
     '-q[suppress errors]' \
     '--help[show help]' \
