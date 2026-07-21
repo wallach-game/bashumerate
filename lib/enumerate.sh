@@ -1,8 +1,13 @@
 enumerate_version() {
+  local ver
+  ver=$(git -C "$BASHUMERATE_ROOT" describe --tags --match 'v*' 2>/dev/null || echo "unknown")
+  ver="${ver#v}"
+  local date
+  date=$(git -C "$BASHUMERATE_ROOT" log -1 --format=%cd --date=format:'%B %Y' 2>/dev/null || date '+%B %Y')
   echo ' ⣇⡀ ⢀⣀ ⢀⣀ ⣇⡀ ⡀⢀ ⣀⣀  ⢀⡀ ⡀⣀ ⢀⣀ ⣰⡀ ⢀⡀'
   echo ' ⠧⠜ ⠣⠼ ⠭⠕ ⠇⠸ ⠣⠼ ⠇⠇⠇ ⠣⠭ ⠏  ⠣⠼ ⠘⠤ ⠣⠭'
   echo ''
-  echo 'bashumerate v0.2.2 — July 2026'
+  echo "bashumerate v$ver — $date"
   echo 'wallach-game'
 }
 
