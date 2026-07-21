@@ -276,3 +276,30 @@ setup() {
   result=$("$ENUMERATE" -r 1 5000 -- echo {} | wc -l)
   [[ "$result" == "5000" ]]
 }
+
+# --- speed mode ---
+
+@test "--speed mode basic execution" {
+  run "$ENUMERATE" -s -L a b c
+  [[ "$output" == $'a\nb\nc' ]]
+}
+
+@test "--speed mode with command" {
+  result=$("$ENUMERATE" -s -L x y z -- echo {} processed)
+  [[ "$result" == $'x processed\ny processed\nz processed' ]]
+}
+
+@test "--speed mode short flag -s" {
+  result=$("$ENUMERATE" -s -L 1 2 3 -- echo item {})
+  [[ "$result" == $'item 1\nitem 2\nitem 3' ]]
+}
+
+@test "--speed mode with range source" {
+  result=$("$ENUMERATE" -s -r 1 4 -- echo n{})
+  [[ "$result" == $'n1\nn2\nn3\nn4' ]]
+}
+
+@test "--speed mode with template string" {
+  result=$("$ENUMERATE" -s -L hello world -- 'echo "got: {}"')
+  [[ "$result" == $'got: hello\ngot: world' ]]
+}

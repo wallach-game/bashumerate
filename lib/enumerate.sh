@@ -22,6 +22,7 @@ Other options:
   -n, --dry-run     Print commands without executing them
   -p, --parallel    Execute commands in parallel
   -P, --max-procs N Limit parallel jobs (default: number of CPUs)
+  -s, --speed       Speed mode — skip filters/dry-run/parallel, inline execution
   -q, --quiet       Suppress error messages
   --help            Show this help
 
@@ -107,6 +108,7 @@ enumerate_main() {
   local exclude_glob=""
   local null_delim=""
   local dry_run=""
+  local speed=""
   local parallel=""
   local max_procs=""
   ENUMERATE_QUIET=""
@@ -159,6 +161,9 @@ enumerate_main() {
           max_procs="$1"; shift
         fi
         ;;
+      -s|--speed)
+        speed=1; shift
+        ;;
       -q|--quiet)
         ENUMERATE_QUIET=1; shift
         ;;
@@ -194,6 +199,52 @@ enumerate_main() {
   local item
   local failures=0
   local running=0
+
+  if [[ -n "$speed" ]]; then
+    # Speed mode: no function calls, no filters, no dry-run, no parallel
+    if [[ "$source_type" == "list" ]]; then
+      for item in "${source_args[@]}"; do
+        if [[ ${#command[@]} -eq 0 ]]; then
+          if [[ -n "$null_delim" ]]; then printf '%s\0' "$item"; else printf '%s\n' "$item"; fi
+        elif [[ ${#command[@]} -eq 1 ]]; then
+          local script="${command[0]}"
+          if [[ "$script" != *\{\}* ]]; then
+            eval "$script" || true
+          else
+            local _item="$item"
+            eval "${script//\{\}/\"\$_item\"}" || true
+          fi
+        else
+          local cmd=()
+          for token in "${command[@]}"; do
+            if [[ "$token" == "{}" ]]; then cmd+=("$item"); else cmd+=("${token/\{\}/$item}"); fi
+          done
+          "${cmd[@]}" || true
+        fi
+      done
+    else
+      while IFS= read -r -d '' item || [[ -n "$item" ]]; do
+        if [[ ${#command[@]} -eq 0 ]]; then
+          if [[ -n "$null_delim" ]]; then printf '%s\0' "$item"; else printf '%s\n' "$item"; fi
+        elif [[ ${#command[@]} -eq 1 ]]; then
+          local script="${command[0]}"
+          if [[ "$script" != *\{\}* ]]; then
+            eval "$script" || true
+          else
+            local _item="$item"
+            eval "${script//\{\}/\"\$_item\"}" || true
+          fi
+        else
+          local cmd=()
+          for token in "${command[@]}"; do
+            if [[ "$token" == "{}" ]]; then cmd+=("$item"); else cmd+=("${token/\{\}/$item}"); fi
+          done
+          "${cmd[@]}" || true
+        fi
+      done < <("$fn" "${source_args[@]}")
+    fi
+    return 0
+  fi
 
   local process_item
   process_item() {

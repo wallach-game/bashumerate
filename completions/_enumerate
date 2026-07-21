@@ -19,6 +19,8 @@ _enumerate() {
     '-p[parallel]' \
     '--max-procs[limit parallel jobs]:number: ' \
     '-P[max-procs]' \
+    '--speed[speed mode - inline execution, skip filters/dry-run/parallel]' \
+    '-s[speed mode]' \
     '--quiet[suppress errors]' \
     '-q[suppress errors]' \
     '--help[show help]' \

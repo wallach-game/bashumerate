@@ -18,7 +18,7 @@ _enumerate_bash_completion() {
   esac
 
   if [[ "$cur" == -* ]]; then
-    COMPREPLY=($(compgen -W '-f --files -l --lines -r --range -L --list --include --exclude -0 --null -n --dry-run -p --parallel -P --max-procs -q --quiet --help' -- "$cur"))
+    COMPREPLY=($(compgen -W '-f --files -l --lines -r --range -L --list --include --exclude -0 --null -n --dry-run -p --parallel -P --max-procs -s --speed -q --quiet --help' -- "$cur"))
   fi
 }
 
