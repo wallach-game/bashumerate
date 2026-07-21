@@ -1,12 +1,8 @@
 enumerate_version() {
-  echo '▌        ▌                  ▐     '
-  echo '▛▀▖▝▀▖▞▀▘▛▀▖▌ ▌▛▚▀▖▞▀▖▙▀▖▝▀▖▜▀ ▞▀▖'
-  echo '▌ ▌▞▀▌▝▀▖▌ ▌▌ ▌▌▐ ▌▛▀ ▌  ▞▀▌▐ ▖▛▀ '
-  echo '▀▀ ▝▀▘▀▀ ▘ ▘▝▀▘▘▝ ▘▝▀▘▘  ▝▀▘ ▀ ▝▀▘'
   echo ' ⣇⡀ ⢀⣀ ⢀⣀ ⣇⡀ ⡀⢀ ⣀⣀  ⢀⡀ ⡀⣀ ⢀⣀ ⣰⡀ ⢀⡀'
   echo ' ⠧⠜ ⠣⠼ ⠭⠕ ⠇⠸ ⠣⠼ ⠇⠇⠇ ⠣⠭ ⠏  ⠣⠼ ⠘⠤ ⠣⠭'
   echo ''
-  echo 'bashumerate v0.2.1 — July 2026'
+  echo 'bashumerate v0.2.2 — July 2026'
   echo 'wallach-game'
 }
 
