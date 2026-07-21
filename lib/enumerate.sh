@@ -1,13 +1,26 @@
 enumerate_version() {
-  local ver
-  ver=$(git -C "$BASHUMERATE_ROOT" describe --tags --match 'v*' 2>/dev/null || echo "unknown")
+  local ver="" date_str=""
+
+  if git -C "$BASHUMERATE_ROOT" rev-parse --git-dir &>/dev/null; then
+    ver=$(git -C "$BASHUMERATE_ROOT" describe --tags --match 'v*' 2>/dev/null)
+    if [[ -z "$ver" ]]; then
+      ver=$(git -C "$BASHUMERATE_ROOT" tag -l 'v*' 2>/dev/null | sort -V | tail -1)
+    fi
+    date_str=$(git -C "$BASHUMERATE_ROOT" log -1 --format=%cd --date=format:'%B %Y' 2>/dev/null)
+  fi
+
+  if [[ -z "$ver" && -f "$BASHUMERATE_ROOT/VERSION" ]]; then
+    ver=$(<"$BASHUMERATE_ROOT/VERSION")
+  fi
+
   ver="${ver#v}"
-  local date
-  date=$(git -C "$BASHUMERATE_ROOT" log -1 --format=%cd --date=format:'%B %Y' 2>/dev/null || date '+%B %Y')
+  : "${ver:=unknown}"
+  : "${date_str:=$(date '+%B %Y')}"
+
   echo ' ⣇⡀ ⢀⣀ ⢀⣀ ⣇⡀ ⡀⢀ ⣀⣀  ⢀⡀ ⡀⣀ ⢀⣀ ⣰⡀ ⢀⡀'
   echo ' ⠧⠜ ⠣⠼ ⠭⠕ ⠇⠸ ⠣⠼ ⠇⠇⠇ ⠣⠭ ⠏  ⠣⠼ ⠘⠤ ⠣⠭'
   echo ''
-  echo "bashumerate v$ver — $date"
+  echo "bashumerate v$ver — $date_str"
   echo 'wallach-game'
 }
 
