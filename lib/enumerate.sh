@@ -75,10 +75,17 @@ enumerate_exec_item() {
   fi
 
   if [[ ${#command[@]} -eq 1 ]]; then
-    local _item="$item"
     local script="${command[0]}"
-    script="${script//\{\}/\"\$_item\"}"
-    eval "$script" || true
+    if [[ "$script" == ":" || "$script" == "true" ]]; then
+      return 0
+    fi
+    if [[ "$script" != *\{\}* ]]; then
+      eval "$script" || true
+    else
+      local _item="$item"
+      script="${script//\{\}/\"\$_item\"}"
+      eval "$script" || true
+    fi
   else
     local cmd=()
     for token in "${command[@]}"; do
@@ -188,16 +195,18 @@ enumerate_main() {
   local failures=0
   local running=0
 
-  while IFS= read -r -d '' item || [[ -n "$item" ]]; do
+  local process_item
+  process_item() {
+    local item="$1"
     if [[ -n "$include_glob" ]]; then
       case "$item" in
         $include_glob) ;;
-        *) continue ;;
+        *) return ;;
       esac
     fi
     if [[ -n "$exclude_glob" ]]; then
       case "$item" in
-        $exclude_glob) continue ;;
+        $exclude_glob) return ;;
       esac
     fi
 
@@ -216,7 +225,17 @@ enumerate_main() {
     else
       enumerate_exec_item "$item" "$null_delim" "$dry_run" "${command[@]}"
     fi
-  done < <("$fn" "${source_args[@]}")
+  }
+
+  if [[ "$source_type" == "list" ]]; then
+    for item in "${source_args[@]}"; do
+      process_item "$item"
+    done
+  else
+    while IFS= read -r -d '' item || [[ -n "$item" ]]; do
+      process_item "$item"
+    done < <("$fn" "${source_args[@]}")
+  fi
 
   while [[ $running -gt 0 ]]; do
     if ! wait -n 2>/dev/null; then
