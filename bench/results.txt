@@ -1,0 +1,61 @@
+=== bashumerate benchmark ===
+Date: Tue Jul 21 11:00:31 AM CEST 2026
+CPU: 24 cores, AMD Ryzen 9 5900X 12-Core Processor
+Runs per test: 2
+
+=== Test 1: Range / Integer iteration ===
+
+--- 1000 items ---
+  xargs (1000 items)... avg .591s
+  enumerate seq (1000 items)... avg .052s
+  enumerate par (1000 items)... avg .221s
+  bash for (1000 items)... avg .005s
+
+--- 10000 items ---
+  xargs (10000 items)... avg s
+  enumerate seq (10000 items)... avg .442s
+  enumerate par (10000 items)... avg 2.204s
+  bash for (10000 items)... avg .020s
+
+--- 100000 items ---
+  xargs (100000 items)... avg 60.016s
+  enumerate seq (100000 items)... avg 4.968s
+  enumerate par (100000 items)... avg 22.204s
+  bash for (100000 items)... avg .171s
+
+=== Test 2: File listing ===
+
+--- 1000 files ---
+  find -exec (1000 items)... avg .636s
+  xargs (1000 items)... avg .604s
+  enumerate seq (1000 items)... avg .069s
+  enumerate par (1000 items)... avg .271s
+
+--- 10000 files ---
+  find -exec (10000 items)... avg 8.467s
+  xargs (10000 items)... avg 7.158s
+  enumerate seq (10000 items)... avg .623s
+  enumerate par (10000 items)... avg 2.598s
+
+--- 50000 files ---
+  find -exec (50000 items)... avg 66.639s
+  xargs (50000 items)... avg 35.009s
+  enumerate seq (50000 items)... avg 3.172s
+  enumerate par (50000 items)... avg 13.281s
+
+=== Test 3: Lines from file ===
+
+--- 1000 lines ---
+  xargs (1000 items)... avg .753s
+  enumerate seq (1000 items)... avg .061s
+  enumerate par (1000 items)... avg .263s
+  bash read (1000 items)... avg .007s
+
+--- 10000 lines ---
+  xargs (10000 items)... avg 7.111s
+  enumerate seq (10000 items)... avg .509s
+  enumerate par (10000 items)... avg 2.576s
+  bash read (10000 items)... avg .054s
+
+--- 100000 lines ---
+  xargs (100000 items)...
