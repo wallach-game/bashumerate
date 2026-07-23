@@ -1,0 +1,48 @@
+============================================
+  bashumerate v0.2.0  —  Performance Benchmark
+============================================
+
+CPU:  AMD Ryzen 9 5900X 12-Core Processor
+Cores: 24
+Date: Tue Jul 21 11:13:30 AM CEST 2026
+
+
+━━━ Test 1: Range iteration (echo per item) ━━━━━
+
+### Range 1000
+  Benchmark 1: enumerate seq
+    Time (mean ± σ):      58.9 ms ±   3.2 ms    [User: 54.6 ms, System: 7.2 ms]
+    Range (min … max):    52.9 ms …  67.5 ms    50 runs
+   
+  Benchmark 2: enumerate par
+    Time (mean ± σ):     254.1 ms ±   6.6 ms    [User: 365.6 ms, System: 353.4 ms]
+    Range (min … max):   245.7 ms … 265.1 ms    11 runs
+   
+  Benchmark 3: xargs -I{}
+    Time (mean ± σ):     709.7 ms ±   7.9 ms    [User: 305.0 ms, System: 416.0 ms]
+    Range (min … max):   701.4 ms … 728.1 ms    10 runs
+   
+  Summary
+    enumerate seq ran
+      4.31 ± 0.26 times faster than enumerate par
+     12.04 ± 0.66 times faster than xargs -I{}
+
+### Range 10000
+  Benchmark 1: enumerate seq
+    Time (mean ± σ):     484.2 ms ±  16.6 ms    [User: 483.1 ms, System: 26.6 ms]
+    Range (min … max):   452.7 ms … 506.2 ms    10 runs
+   
+  Benchmark 2: enumerate par
+    Time (mean ± σ):      2.238 s ±  0.042 s    [User: 3.467 s, System: 3.072 s]
+    Range (min … max):    2.182 s …  2.309 s    10 runs
+   
+  Benchmark 3: xargs -I{}
+    Time (mean ± σ):      6.073 s ±  0.153 s    [User: 2.933 s, System: 3.268 s]
+    Range (min … max):    5.920 s …  6.380 s    10 runs
+   
+  Summary
+    enumerate seq ran
+      4.62 ± 0.18 times faster than enumerate par
+     12.54 ± 0.53 times faster than xargs -I{}
+
+### Range 100000
